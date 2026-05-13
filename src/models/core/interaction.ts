@@ -1,0 +1,279 @@
+import {
+  APIButtonComponentWithCustomId,
+  AutocompleteInteraction,
+  ButtonBuilder,
+  ButtonInteraction,
+  ButtonStyle,
+  CacheType,
+  ChannelSelectMenuBuilder,
+  ChannelSelectMenuInteraction,
+  ChatInputCommandInteraction,
+  MentionableSelectMenuBuilder,
+  MentionableSelectMenuInteraction,
+  ModalBuilder,
+  ModalSubmitInteraction,
+  PermissionResolvable,
+  RoleSelectMenuBuilder,
+  RoleSelectMenuInteraction,
+  SlashCommandBuilder,
+  SlashCommandOptionsOnlyBuilder,
+  SlashCommandSubcommandsOnlyBuilder,
+  StringSelectMenuBuilder,
+  StringSelectMenuInteraction,
+  UserSelectMenuBuilder,
+  UserSelectMenuInteraction,
+} from "discord.js";
+import merge from "#utils/merge.js";
+import Bot from "#/bot.js";
+import profileRef from "#profile/utils/profileRef.js";
+
+export type ButtonContext = Omit<
+  ButtonInteraction<CacheType>,
+  "reply" | "deferReply" | "showModal" | "update" | "deferUpdate"
+>;
+
+export type ChannelSelectMenuContext = Omit<
+  ChannelSelectMenuInteraction<CacheType>,
+  "reply" | "deferReply" | "showModal" | "update" | "deferUpdate"
+>;
+
+export type CommandContext = Omit<
+  ChatInputCommandInteraction<CacheType>,
+  "reply" | "deferReply" | "showModal"
+>;
+
+export type MentionableSelectMenuContext = Omit<
+  MentionableSelectMenuInteraction<CacheType>,
+  "reply" | "deferReply" | "showModal" | "update" | "deferUpdate"
+>;
+
+export type ModalContext = Omit<
+  ModalSubmitInteraction<CacheType>,
+  "reply" | "deferReply" | "update" | "deferUpdate"
+>;
+
+export type RoleSelectMenuContext = Omit<
+  RoleSelectMenuInteraction<CacheType>,
+  "reply" | "deferReply" | "showModal" | "update" | "deferUpdate"
+>;
+
+export type StringSelectMenuContext = Omit<
+  StringSelectMenuInteraction<CacheType>,
+  "reply" | "deferReply" | "showModal" | "update" | "deferUpdate"
+>;
+
+export type UserSelectMenuContext = Omit<
+  UserSelectMenuInteraction<CacheType>,
+  "reply" | "deferReply" | "showModal" | "update" | "deferUpdate"
+>;
+
+export enum InteractionTypes {
+  Button = "button",
+  ChannelSelectMenu = "channelSelectMenu",
+  Command = "command",
+  MentionableSelectMenu = "mentionableSelectMenu",
+  Modal = "modal",
+  RoleSelectMenu = "roleSelectMenu",
+  StringSelectMenu = "stringSelectMenu",
+  UserSelectMenu = "userSelectMenu",
+}
+
+// Only button styles that can produce an interaction and have a custom id
+export type CallbackButtonStyle = Exclude<
+  ButtonStyle,
+  ButtonStyle.Link | ButtonStyle.Premium
+>;
+
+export class CallbackButtonBuilder extends ButtonBuilder {
+  override data: Partial<APIButtonComponentWithCustomId> = {};
+  override setStyle(style: CallbackButtonStyle): this {
+    return super.setStyle(style);
+  }
+}
+
+type BuilderTypeFromInteractionType<T extends InteractionTypes> =
+  T extends "button"
+    ? CallbackButtonBuilder
+    : T extends "channelSelectMenu"
+      ? ChannelSelectMenuBuilder
+      : T extends "command"
+        ?
+            | SlashCommandBuilder
+            | SlashCommandSubcommandsOnlyBuilder
+            | SlashCommandOptionsOnlyBuilder
+        : T extends "mentionableSelectMenu"
+          ? MentionableSelectMenuBuilder
+          : T extends "modal"
+            ? ModalBuilder
+            : T extends "roleSelectMenu"
+              ? RoleSelectMenuBuilder
+              : T extends "stringSelectMenu"
+                ? StringSelectMenuBuilder
+                : T extends "userSelectMenu"
+                  ? UserSelectMenuBuilder
+                  : never;
+
+type ContextTypeFromInteractionType<T extends InteractionTypes> =
+  T extends "button"
+    ? ButtonContext
+    : T extends "channelSelectMenu"
+      ? ChannelSelectMenuContext
+      : T extends "command"
+        ? CommandContext
+        : T extends "mentionableSelectMenu"
+          ? MentionableSelectMenuContext
+          : T extends "modal"
+            ? ModalContext
+            : T extends "roleSelectMenu"
+              ? RoleSelectMenuContext
+              : T extends "stringSelectMenu"
+                ? StringSelectMenuContext
+                : T extends "userSelectMenu"
+                  ? UserSelectMenuContext
+                  : never;
+
+type RawInteractionTypeFromInteractionType<T extends InteractionTypes> =
+  T extends "button"
+    ? ButtonInteraction<CacheType>
+    : T extends "channelSelectMenu"
+      ? ChannelSelectMenuInteraction<CacheType>
+      : T extends "command"
+        ? ChatInputCommandInteraction<CacheType>
+        : T extends "mentionableSelectMenu"
+          ? MentionableSelectMenuInteraction<CacheType>
+          : T extends "modal"
+            ? ModalSubmitInteraction<CacheType>
+            : T extends "roleSelectMenu"
+              ? RoleSelectMenuInteraction<CacheType>
+              : T extends "stringSelectMenu"
+                ? StringSelectMenuInteraction<CacheType>
+                : T extends "userSelectMenu"
+                  ? UserSelectMenuInteraction<CacheType>
+                  : never;
+
+export interface SeeInteractionErrorPropertyForMoreDetails_1 {
+  /**
+   * ❌ ERROR: `passprofile` must be `true` if `environmentOnly` is `true`.
+   * Fix your arguments to the interaction constructor.
+   */
+  error: never;
+}
+
+export interface SeeInteractionErrorPropertyForMoreDetails_2 {
+  /**
+   * ❌ ERROR: `passprofile` must be `true` if `passEnvironment` is `true`.
+   * Fix your arguments to the interaction constructor.
+   */
+  error: never;
+}
+
+export interface SeeInteractionErrorPropertyForMoreDetails_3 {
+  /**
+   * ❌ ERROR: `passprofile` must be `true` if `passEnvironment` is `true` or `environmentOnly` is `true`.
+   * Fix your arguments to the interaction constructor.
+   */
+  error: never;
+}
+
+type AutocompleteCallback<PassProfile extends boolean> =
+  PassProfile extends true
+    ? (masterContext: {
+        context: AutocompleteInteraction<CacheType>;
+        profile: profileRef;
+      }) => Promise<{ name: string; value: string }[]>
+    : (masterContext: {
+        context: AutocompleteInteraction<CacheType>;
+      }) => Promise<{ name: string; value: string }[]>;
+
+class AutocompleteHandler<PassProfile extends boolean> {
+  passprofile!: PassProfile;
+  callback!: AutocompleteCallback<PassProfile>;
+
+  constructor(o: AutocompleteHandler<PassProfile>) {
+    return merge(this, o);
+  }
+}
+
+type TAutocompleteHandler<
+  InteractionType extends InteractionTypes,
+  PassProfile extends boolean,
+> = InteractionType extends "command"
+  ? AutocompleteHandler<PassProfile>
+  : never;
+
+type InteractionCallback<
+  Acknowledge extends boolean | undefined,
+  PassProfile extends boolean | undefined,
+  InteractionType extends InteractionTypes,
+> = Acknowledge extends true
+  ? PassProfile extends true
+    ? (masterContext: {
+        context: ContextTypeFromInteractionType<InteractionType>;
+        profile: profileRef;
+        bot: Bot;
+      }) => Promise<void>
+    : (masterContext: {
+        context: ContextTypeFromInteractionType<InteractionType>;
+        bot: Bot;
+      }) => Promise<void>
+  : PassProfile extends true
+    ? (masterContext: {
+        context: RawInteractionTypeFromInteractionType<InteractionType>;
+        profile: profileRef;
+        bot: Bot;
+      }) => Promise<void>
+    : (masterContext: {
+        context: RawInteractionTypeFromInteractionType<InteractionType>;
+        bot: Bot;
+      }) => Promise<void>;
+
+export default class Interaction<
+  InteractionType extends InteractionTypes,
+  Acknowledge extends boolean = true,
+  PassProfile extends boolean = false,
+  AutocompletePassProfile extends boolean = false,
+> {
+  id?: string;
+  data!: BuilderTypeFromInteractionType<InteractionType>;
+  interactionType!: InteractionType;
+  permissionsRequired?: Array<PermissionResolvable>;
+  adminOnly?: boolean;
+  acknowledge?: Acknowledge;
+  ephemeral?: boolean;
+  deleted?: boolean;
+  passProfile?: PassProfile;
+  callback!: InteractionCallback<Acknowledge, PassProfile, InteractionType>;
+  autocomplete?: TAutocompleteHandler<InteractionType, AutocompletePassProfile>;
+  onError!: (e: unknown, bot: Bot) => void;
+
+  constructor(
+    o: Interaction<
+      InteractionType,
+      Acknowledge,
+      PassProfile,
+      AutocompletePassProfile
+    >,
+  ) {
+    const interactionTypeToBuilderMap = {
+      button: ButtonBuilder,
+      channelSelectMenu: ChannelSelectMenuBuilder,
+      command: SlashCommandBuilder,
+      mentionableSelectMenu: MentionableSelectMenuBuilder,
+      modal: ModalBuilder,
+      roleSelectMenu: RoleSelectMenuBuilder,
+      stringSelectMenu: StringSelectMenuBuilder,
+      userSelectMenu: UserSelectMenuBuilder,
+    } as const;
+
+    o.ephemeral ??= false;
+    o.permissionsRequired ??= [];
+    o.adminOnly ??= false;
+    o.deleted ??= false;
+    o.passProfile ??= false as PassProfile;
+    o.acknowledge ??= true as Acknowledge;
+
+    return merge(this, o, {
+      data: interactionTypeToBuilderMap[o.interactionType],
+    });
+  }
+}

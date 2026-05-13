@@ -1,0 +1,286 @@
+import { Client, ClientEvents, GatewayIntentBits, Partials } from "discord.js";
+import readline from "readline/promises";
+import Logger from "#utils/log.js";
+import mongoose from "mongoose";
+import { readFileSync } from "fs";
+import eventManager from "#handlers/eventHandler.js";
+import ButtonManager from "#managers/buttonManager.js";
+import CommandManager from "#managers/commandManager.js";
+import ChannelSelectMenuManager from "#managers/channelSelectMenuManager.js";
+import MentionableSelectMenuManager from "#managers/mentionableSelectMenuManager.js";
+import ModalManager from "#managers/modalManager.js";
+import RoleSelectMenuManager from "#managers/roleSelectMenuManager.js";
+import StringSelectMenuManager from "#managers/stringSelectMenuManager.js";
+import UserSelectMenuManager from "#managers/userSelectMenuManager.js";
+import ProfileManager from "#managers/profileManager.js";
+import { IPackageJson } from "package-json-type";
+import BotCLI from "#cli/cli.js";
+import config from "#/config.js";
+import Time from "./models/core/time.js";
+import PersistentState from "./models/core/persistentState.js";
+
+export type BotEvents = ClientEvents & {
+  tick: [time: Time];
+};
+
+export default class Bot extends Client {
+  rl: readline.Interface;
+  db = mongoose;
+
+  guildId: string = "";
+  profileRoleId: string = "";
+  masterRoleId: string = "";
+  packageJson: IPackageJson = JSON.parse(
+    readFileSync("./package.json").toString(),
+  );
+
+  ticker!: NodeJS.Timeout;
+
+  profiles = new ProfileManager(this);
+  buttons = new ButtonManager(this);
+  channelSelectMenus = new ChannelSelectMenuManager(this);
+  commands = new CommandManager(this);
+  mentionableSelectMenus = new MentionableSelectMenuManager(this);
+  modals = new ModalManager(this);
+  roleSelectMenus = new RoleSelectMenuManager(this);
+  stringSelectMenus = new StringSelectMenuManager(this);
+  userSelectMenus = new UserSelectMenuManager(this);
+  cli = new BotCLI(this);
+  state: PersistentState = new PersistentState();
+  config = config;
+
+  logger: Logger;
+
+  get time() {
+    return this.state.time;
+  }
+
+  tick() {
+    this.time.addTime(1);
+
+    this.emit("tick", this.time);
+  }
+
+  async exit(code: number = 0) {
+    this.logger.setShouldReprompt(false);
+    try {
+      await this.fullSave();
+      if (this.user) {
+        this.user.setPresence({ status: "invisible" });
+      }
+      await this.destroy();
+      process.exit(code); // Exit with the provided code
+    } catch (e) {
+      this.logger.error("Process", "Failed to shutdown", e);
+      process.exit(1); // Exit with error code
+    }
+  }
+
+  reloadEnvironmentVars() {
+    this.guildId = process.env.GUILD_ID || "";
+  }
+
+  async saveProfiles() {
+    const allProfiles = await this.profiles.getAll(false);
+
+    for (const profile of allProfiles) {
+      const diff = Date.now() - profile.lastAccessed!;
+
+      // if the profile has not been accessed within the alloted tick, unload the profile from the cache
+      if (diff > this.config.tickRate) {
+        await profile.commit(false);
+        this.profiles.release(profile._id);
+      } else {
+        await profile.commit();
+      }
+    }
+  }
+
+  async fullSave() {
+    await this.saveProfiles();
+    await this.state.save();
+  }
+
+  async makeAllCaches(o: Bot, shouldInitCLI = false, shouldClear = false) {
+    try {
+      if (shouldClear) {
+        const clearCLI = () => {
+          o.cli.cache.clear();
+          o.rl.removeAllListeners("line");
+        };
+
+        o.buttons.empty();
+        o.channelSelectMenus.empty();
+        o.commands.empty();
+        o.mentionableSelectMenus.empty();
+        o.modals.empty();
+        o.profiles.empty();
+        o.roleSelectMenus.empty();
+        o.stringSelectMenus.empty();
+
+        if (shouldInitCLI) clearCLI();
+      }
+
+      await Promise.all([
+        o.buttons.loadAll(),
+        o.channelSelectMenus.loadAll(),
+        o.commands.loadAll(),
+        o.mentionableSelectMenus.loadAll(),
+        o.modals.loadAll(),
+        o.profiles.markReady(),
+        o.roleSelectMenus.loadAll(),
+        o.stringSelectMenus.loadAll(),
+        shouldInitCLI ? o.cli.init() : null,
+      ]);
+
+      this.logger.info("CacheOrchestrator", "All caches made");
+    } catch (e) {
+      o.logger.error("CacheOrchestrator", "Failed to make all caches", e);
+    }
+    return o;
+  }
+
+  reloadTicker(rate: number) {
+    if (this.ticker) clearInterval(this.ticker);
+    this.ticker = setInterval(() => {
+      this.tick();
+    }, rate);
+  }
+
+  async refreshCaches() {
+    await this.makeAllCaches(this, true, true);
+  }
+
+  constructor(rl: readline.Interface, logger: Logger) {
+    const log = logger.for("BotConstructor");
+
+    log.info("Starting boot-up sequence...");
+
+    super({
+      presence: {
+        status: "online",
+        afk: false,
+      },
+      intents: [
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildModeration,
+        GatewayIntentBits.GuildExpressions,
+        GatewayIntentBits.GuildIntegrations,
+        GatewayIntentBits.GuildWebhooks,
+        GatewayIntentBits.GuildInvites,
+        GatewayIntentBits.GuildVoiceStates,
+        GatewayIntentBits.GuildMessageReactions,
+        GatewayIntentBits.GuildMessageTyping,
+        GatewayIntentBits.DirectMessages,
+        GatewayIntentBits.DirectMessageReactions,
+        GatewayIntentBits.DirectMessageTyping,
+        GatewayIntentBits.GuildScheduledEvents,
+        GatewayIntentBits.AutoModerationConfiguration,
+        GatewayIntentBits.AutoModerationExecution,
+        GatewayIntentBits.GuildMessagePolls,
+        GatewayIntentBits.DirectMessagePolls,
+        GatewayIntentBits.GuildMembers,
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.MessageContent,
+        GatewayIntentBits.GuildPresences,
+      ],
+      partials: [
+        Partials.Channel,
+        Partials.GuildMember,
+        Partials.GuildScheduledEvent,
+        Partials.Message,
+        Partials.Reaction,
+        Partials.User,
+        Partials.ThreadMember,
+      ],
+    });
+
+    this.logger = logger;
+    this.config = config;
+    this.rl = rl;
+
+    this.reloadEnvironmentVars();
+
+    const mdbUri = process.env.MONGODB_URI;
+    const dscToken = process.env.DISCORD_TOKEN;
+
+    (async () => {
+      try {
+        if (!dscToken || !mdbUri) {
+          log.fatal("Missing token(s)", {
+            discordToken: dscToken,
+            mongodbUri: mdbUri,
+          });
+          return;
+        }
+
+        await this.cli.init();
+
+        await eventManager(this).then(() => {
+          this.logger.info("EventDistributor", "Event handler initialized.");
+        });
+
+        await Promise.all([
+          mongoose.connect(mdbUri),
+          this.login(dscToken),
+        ]).then(([db]) => {
+          this.logger.info(
+            "NetworkingHandler",
+            "Established connection to external services.",
+          );
+          this.db = db;
+          process.on("SIGINT", () => {
+            mongoose.connection.close();
+          });
+        });
+
+        this.state = await PersistentState.fetch();
+
+        await this.makeAllCaches(this);
+      } catch (e) {
+        log.fatal("Failed to start Bot", e);
+        this.exit(1);
+      }
+    })();
+
+    this.reloadTicker(this.config.tickRate);
+  }
+
+  override on<Event extends keyof BotEvents>(
+    event: Event,
+    listener: (...args: BotEvents[Event]) => void,
+  ): this {
+    super.on(event as string, listener);
+    return this;
+  }
+
+  override once<Event extends keyof BotEvents>(
+    event: Event,
+    listener: (...args: BotEvents[Event]) => void,
+  ): this {
+    super.once(event as string, listener);
+    return this;
+  }
+
+  override emit<Event extends keyof BotEvents>(
+    event: Event,
+    ...args: BotEvents[Event]
+  ): boolean {
+    return super.emit(event as string, ...args);
+  }
+
+  override off<Event extends keyof BotEvents>(
+    event: Event,
+    listener: (...args: BotEvents[Event]) => void,
+  ): this {
+    super.off(event as string, listener);
+    return this;
+  }
+
+  override removeAllListeners<Event extends keyof BotEvents>(
+    event?: Event,
+  ): this {
+    super.removeAllListeners(event as string);
+    return this;
+  }
+}
