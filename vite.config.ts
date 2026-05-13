@@ -15,9 +15,10 @@ export default defineConfig({
         dependsOn: ["build"],
       },
       build: {
-        command: "node ./scripts/reset.js && tsgo",
+        command: "rimraf dist && tsgo",
         cache: true,
-        input: ["src/**/*"],
+        input: ["src/**/*", "package.json", "tsconfig.json"],
+        output: ["dist/**/*"],
       },
     },
   },
