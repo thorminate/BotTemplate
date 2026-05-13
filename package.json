@@ -1,11 +1,11 @@
 {
-  "name": "bot",
+  "name": "bot-template",
   "version": "alpha",
-  "description": "Bot is a discord bot I made for my fun and learning. It does not have a lot of features, but it is still a work in progress. If you have any suggestions, please let me know. in my [Discord server](https://discord.gg/9UsdKFAtEF).",
+  "description": "A discord bot template with modern features in a sleek, fully type safe and easily extensible framework.",
   "keywords": [],
-  "homepage": "https://github.com/thorminate/Bot#readme",
+  "homepage": "https://github.com/thorminate/BotTemplate#readme",
   "bugs": {
-    "url": "https://github.com/thorminate/Bot/issues"
+    "url": "https://github.com/thorminate/BotTemplate/issues"
   },
   "license": "MIT",
   "author": {
@@ -15,7 +15,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/thorminate/Bot.git"
+    "url": "https://github.com/thorminate/BotTemplate.git"
   },
   "type": "module",
   "main": "dist/index.js",
