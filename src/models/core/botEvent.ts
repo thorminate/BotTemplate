@@ -1,4 +1,4 @@
-import Bot, { BotEvents } from "#/bot.js";
+import Bot, { BotEvents } from "#~/bot.js";
 
 export class BotEventParams<Args extends BotEvents[keyof BotEvents]> {
   bot: Bot;

@@ -1,4 +1,4 @@
-import bot from "#/index.js";
+import bot from "#~/index.js";
 import Serializable, { baseFields, defineField } from "./serializable.js";
 
 type RawTime = {

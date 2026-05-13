@@ -15,7 +15,7 @@ import UserSelectMenuManager from "#managers/userSelectMenuManager.js";
 import ProfileManager from "#managers/profileManager.js";
 import { IPackageJson } from "package-json-type";
 import BotCLI from "#cli/cli.js";
-import config from "#/config.js";
+import config from "#~/config.js";
 import Time from "./models/core/time.js";
 import PersistentState from "./models/core/persistentState.js";
 

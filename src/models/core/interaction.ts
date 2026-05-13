@@ -24,7 +24,7 @@ import {
   UserSelectMenuInteraction,
 } from "discord.js";
 import merge from "#utils/merge.js";
-import Bot from "#/bot.js";
+import Bot from "#~/bot.js";
 import profileRef from "#profile/utils/profileRef.js";
 
 export type ButtonContext = Omit<

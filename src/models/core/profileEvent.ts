@@ -1,4 +1,4 @@
-import Bot from "#/bot.js";
+import Bot from "#~/bot.js";
 import profile from "#profile/profile.js";
 import { ProfileEvents } from "#profile/utils/profileEvents.js";
 

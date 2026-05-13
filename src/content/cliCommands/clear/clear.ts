@@ -1,4 +1,4 @@
-import bot from "#/index.js";
+import bot from "#~/index.js";
 import CLICommand from "#cli/cliCommand.js";
 
 export default new CLICommand({

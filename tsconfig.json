@@ -26,7 +26,7 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "paths": {
-      "#/*": ["./src/*"],
+      "#~/*": ["./src/*"],
       "#utils/*": ["./src/utils/*"],
       "#profile/*": ["./src/models/profile/*"],
       "#core/*": ["./src/models/core/*"],

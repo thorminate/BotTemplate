@@ -2,7 +2,7 @@ import path from "path"; // Get the path library.
 import getAllFiles from "#utils/getAllFiles.js"; // Get the getAllFiles function.
 import url from "url";
 import BotEvent, { BotEventParams } from "#core/botEvent.js";
-import Bot, { BotEvents } from "#/bot.js";
+import Bot, { BotEvents } from "#~/bot.js";
 
 export default async (bot: Bot) => {
   const log = bot.logger.for("EventHandler");

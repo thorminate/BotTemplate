@@ -1,5 +1,5 @@
 import { DMChannel, GuildMemberRoleManager, User } from "discord.js";
-import bot from "#/index.js";
+import bot from "#~/index.js";
 import merge from "#utils/merge.js";
 import Settings, { RawSettings } from "#profile/utils/settings/settings.js";
 import Serializable, { baseFields, defineField } from "#core/serializable.js";

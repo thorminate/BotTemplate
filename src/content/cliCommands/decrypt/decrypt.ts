@@ -1,6 +1,6 @@
 import run from "package-run";
 import CLICommand from "#cli/cliCommand.js";
-import bot from "#/index.js";
+import bot from "#~/index.js";
 
 export default new CLICommand({
   name: "decrypt",

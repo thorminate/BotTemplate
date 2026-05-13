@@ -1,4 +1,4 @@
-import bot from "#/index.js";
+import bot from "#~/index.js";
 import profile from "#profile/profile.js";
 
 export default class profileRef {

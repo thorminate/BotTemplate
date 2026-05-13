@@ -55,7 +55,7 @@
     "zlib": "^1.0.5"
   },
   "imports": {
-    "#/*": "./dist/*",
+    "#~/*": "./dist/*",
     "#utils/*": "./dist/utils/*",
     "#profile/*": "./dist/models/profile/*",
     "#core/*": "./dist/models/core/*",

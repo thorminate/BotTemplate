@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import Bot from "#/bot.js";
+import Bot from "#~/bot.js";
 import merge from "#utils/merge.js";
 
 export type CLIOption<

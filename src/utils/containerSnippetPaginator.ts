@@ -15,7 +15,7 @@ import {
   TextInputStyle,
 } from "discord.js";
 import { CommandContext } from "#core/interaction.js";
-import bot from "#/index.js";
+import bot from "#~/index.js";
 
 interface SnippetPaginatorReturn<ReturnType extends "ok" | "error"> {
   message: Message;

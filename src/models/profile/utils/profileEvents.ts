@@ -6,7 +6,7 @@ import profile from "#profile/profile.js";
 import profileEventDeclaration, {
   ProfileEventParams,
 } from "#core/profileEvent.js";
-import bot from "#/index.js";
+import bot from "#~/index.js";
 import Time from "#models/core/time.js";
 
 export interface ProfileEvents {

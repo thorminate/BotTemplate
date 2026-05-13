@@ -1,6 +1,6 @@
 import { ChannelSelectMenuBuilder } from "discord.js";
 import Interaction, { InteractionTypes } from "#core/interaction.js";
-import bot from "#/index.js";
+import bot from "#~/index.js";
 
 export default new Interaction({
   data: new ChannelSelectMenuBuilder()

@@ -9,7 +9,7 @@ import {
   LocalizationMap,
 } from "discord.js";
 import Interaction, { InteractionTypes } from "#core/interaction.js";
-import Bot from "#/bot.js";
+import Bot from "#~/bot.js";
 
 async function getApplicationCommands(bot: Bot, guildId: string) {
   const applicationCommands = (await bot.guilds.fetch(guildId)).commands;

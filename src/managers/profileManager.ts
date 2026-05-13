@@ -1,7 +1,7 @@
 import { User } from "discord.js";
 import Profile from "#profile/profile.js";
 import ProfileRef from "#profile/utils/profileRef.js";
-import aeonix from "#/index.js";
+import aeonix from "#~/index.js";
 import { Model } from "mongoose";
 import ProfileStorage from "#profile/utils/profileStorage.js";
 import profileModel from "#profile/utils/profileModel.js";

@@ -4,7 +4,7 @@ import readline from "readline/promises";
 import { appendFileSync, existsSync, writeFileSync } from "fs";
 import { config as dotenv } from "@dotenvx/dotenvx";
 import { magenta, green } from "ansis";
-import Bot from "#/bot.js";
+import Bot from "#~/bot.js";
 import Logger from "#utils/log.js";
 
 const rl = readline.createInterface({

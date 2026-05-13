@@ -14,7 +14,7 @@ import {
 } from "discord.js";
 import Profile from "#profile/profile.js";
 import BotEvent from "#core/botEvent.js";
-import Bot from "#/bot.js";
+import Bot from "#~/bot.js";
 import ProfileRef from "#profile/utils/profileRef.js";
 
 type AnyInteraction<CT extends CacheType> = ButtonInteraction<CT> &

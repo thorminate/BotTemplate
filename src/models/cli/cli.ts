@@ -1,5 +1,5 @@
 import path from "path";
-import Bot from "#/bot.js";
+import Bot from "#~/bot.js";
 import { fileURLToPath, pathToFileURL } from "url";
 import getAllFiles from "#utils/getAllFiles.js";
 import CLICommand, { CLIOption, CLIOptionResult } from "#cli/cliCommand.js";
