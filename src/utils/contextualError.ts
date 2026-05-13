@@ -2,7 +2,7 @@ export default class ContextualError extends Error {
   constructor(
     message: string,
     context?: Record<string, unknown>,
-    cause?: unknown
+    cause?: unknown,
   ) {
     super(message, cause ? { cause } : undefined);
     this.name = this.constructor.name;

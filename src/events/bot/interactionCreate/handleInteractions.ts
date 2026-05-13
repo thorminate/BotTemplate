@@ -93,7 +93,7 @@ export default new BotEvent<"interactionCreate">({
           PermissionFlagsBits.Administrator,
         )
       ) {
-        context.reply({
+        await context.reply({
           content: "Only administrators can use this.",
           flags: MessageFlags.Ephemeral,
         });
@@ -106,7 +106,7 @@ export default new BotEvent<"interactionCreate">({
         if (
           !(context.member.permissions as PermissionsBitField).has(permission)
         ) {
-          context.reply({
+          await context.reply({
             content: "You don't have permissions to use this.",
             flags: MessageFlags.Ephemeral,
           });
@@ -122,7 +122,7 @@ export default new BotEvent<"interactionCreate">({
       profile = await bot.profiles.get(context.user.id);
 
       if (!profile) {
-        context.reply({
+        await context.reply({
           content: `You aren't a profile. Register with the </init:${
             (await bot.commands.get("init"))?.id
           }> command.`,

@@ -30,7 +30,7 @@ export function search(keyword: string, text: string, threshold = 2) {
   const kwTokens = tokenize(keyword);
   const txtTokens = tokenize(text);
   return kwTokens.every((token) =>
-    txtTokens.some((t) => fuzzyMatch(token, t, threshold))
+    txtTokens.some((t) => fuzzyMatch(token, t, threshold)),
   );
 }
 

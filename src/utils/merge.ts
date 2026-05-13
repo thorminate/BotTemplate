@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+/* oxlint-disable @typescript-eslint/no-explicit-any */
 
 /**
  * @param subMemberName The name of the sub-member to filter by
@@ -19,7 +19,7 @@
  */
 function getClassMapSubMembers(
   subMemberName: string,
-  classMap: Record<string, new (...args: any[]) => any>
+  classMap: Record<string, new (...args: any[]) => any>,
 ) {
   const subMembers: Record<string, new (...args: any[]) => any> = {};
 
@@ -38,7 +38,7 @@ function getClassMapSubMembers(
 export default function merge<T extends object>(
   target: T,
   source: any,
-  classMap: Record<string, new (...args: any[]) => any> = {}
+  classMap: Record<string, new (...args: any[]) => any> = {},
 ): T {
   if (Array.isArray(source) && !Array.isArray(target)) {
     target = [] as T;
@@ -58,9 +58,9 @@ export default function merge<T extends object>(
             ? merge(
                 new ClassFromMap!(),
                 item,
-                getClassMapSubMembers(key, classMap)
+                getClassMapSubMembers(key, classMap),
               )
-            : item
+            : item,
       );
     } else if (
       typeof sourceValue === "object" &&
@@ -71,17 +71,17 @@ export default function merge<T extends object>(
         (target as Record<string, any>)[key] = merge(
           new ClassFromMap!(),
           sourceValue,
-          getClassMapSubMembers(key, classMap)
+          getClassMapSubMembers(key, classMap),
         );
       } else {
         (target as Record<string, any>)[key] = merge(
           (target as Record<string, any>)[key] !== undefined
             ? (target as Record<string, any>)[key]
             : Array.isArray(sourceValue)
-            ? []
-            : {},
+              ? []
+              : {},
           sourceValue,
-          classMap
+          classMap,
         );
       }
     } else {

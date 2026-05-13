@@ -7,6 +7,7 @@ export default new CLICommand({
   acceptsPrimaryArg: false,
   shouldReprompt: false,
   async execute({ bot }) {
-    bot.exit();
+    bot.logger.warn("ExitCLICommand", "Shutting down...");
+    await bot.exit();
   },
 });

@@ -6,7 +6,7 @@ import fs from "fs/promises"; // Get the file system library.
 export default async (
   directory: string,
   foldersOnly = false,
-  strict = true
+  strict = true,
 ): Promise<string[]> => {
   //export the function
   const fileNames = []; // define fileNames as an array

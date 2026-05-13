@@ -102,7 +102,7 @@ export default class Profile extends Serializable<RawProfile> {
       (
         await bot.guilds.cache.get(bot.guildId)?.members.fetch(this._id)
       )?.roles as GuildMemberRoleManager
-    ).remove(bot.profileRoleId, "Profile deleted");
+    )?.remove(bot.profileRoleId, "Profile deleted");
 
     await profileModel.findByIdAndDelete({
       _id: this._id,

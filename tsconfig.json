@@ -15,7 +15,6 @@
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "allowSyntheticDefaultImports": true,
-    "declaration": true,
     "allowJs": false,
     "esModuleInterop": true,
     "resolveJsonModule": true,
@@ -24,7 +23,6 @@
     "noUnusedLocals": true,
     "allowUnusedLabels": false,
     "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
     "paths": {
       "#~/*": ["./src/*"],
       "#utils/*": ["./src/utils/*"],

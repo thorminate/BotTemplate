@@ -7,9 +7,9 @@ import Serializable, {
 } from "#core/serializable.js";
 import BotEvent from "#core/botEvent.js";
 import { arrayOf, mapOf, setOf } from "#utils/typeDescriptor.js";
-import { encode } from "cbor2";
-import { deflateSync } from "zlib";
-import ansis from "ansis";
+//import { encode } from "cbor2";
+//import { deflateSync } from "zlib";
+//import ansis from "ansis";
 import { randomBytes } from "crypto";
 
 // #region Test Models
@@ -208,6 +208,11 @@ export default new BotEvent<"ready">({
     model.float32Array = new Float32Array(1024 * 4).fill(3.14);
     model.float64Array = new Float64Array(1024 * 2).fill(3.141592653589793);
 
+    const serialized = await model.serialize();
+
+    const serializedBinary = await model.serialize({ transport: "binary" });
+
+    /*
     // Warmup
     for (let i = 0; i < 100; i++) {
       await TestModel.deserialize(await model.serialize());
@@ -284,8 +289,6 @@ export default new BotEvent<"ready">({
       Buffer.from(unserializedJson),
     ).byteLength;
 
-    const serialized = await model.serialize();
-
     const serializedJson = JSON.stringify(serialized);
     const serializedJsonBytes = Buffer.byteLength(serializedJson);
 
@@ -298,8 +301,6 @@ export default new BotEvent<"ready">({
     const serializedCompressedJsonBytes = deflateSync(
       Buffer.from(serializedJson),
     ).byteLength;
-
-    const serializedBinary = await model.serialize({ transport: "binary" });
 
     const serializedBinaryCbor = encode(serializedBinary);
     const serializedBinaryCborBytes = serializedBinaryCbor.byteLength;
@@ -349,6 +350,8 @@ export default new BotEvent<"ready">({
         ansis.dim("─────────────────────────────────────────────────"),
       ].join("\n"),
     );
+
+    */
 
     // --- version ---
     if (serialized.v !== 1) {

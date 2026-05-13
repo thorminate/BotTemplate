@@ -15,15 +15,15 @@ export type LogType =
 
 function stripAnsiCodes(str: string) {
   return str.replace(
-    // eslint-disable-next-line no-control-regex
+    // oxlint-disable-next-line no-control-regex
     /[\u001b\u009b][[()#;?]*(?:[0-9]{1,4}(?:;[0-9]{0,4})*)?[0-9A-ORZcf-nqry=><]/g,
-    ""
+    "",
   );
 }
 
 export function stripLogNoise(
   value: unknown,
-  seen = new WeakSet<object>()
+  seen = new WeakSet<object>(),
 ): unknown {
   if (typeof value !== "object" || value === null) return value;
   if (seen.has(value)) return "[Circular]";
@@ -66,7 +66,7 @@ export default class Logger {
 
     if (!fs.existsSync(logDir)) {
       console.log(
-        `Log dir ${logDir} does not exist, logger instantiation failed!`
+        `Log dir ${logDir} does not exist, logger instantiation failed!`,
       );
     }
 
@@ -201,7 +201,7 @@ export default class Logger {
     processName: string,
     header: string,
     payload?: unknown,
-    depth = 5
+    depth = 5,
   ) {
     this.ensureLogStream();
 

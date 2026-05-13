@@ -120,7 +120,10 @@ export default abstract class HybridCachedManager<
         this.bot?.logger.error(
           "HybridCachedManager",
           "Instance failed to load properly",
-          { id, e },
+          {
+            id,
+            e,
+          },
         );
       }
     }

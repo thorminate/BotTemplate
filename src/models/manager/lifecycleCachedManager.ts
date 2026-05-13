@@ -48,14 +48,14 @@ export default abstract class LifecycleCachedManager<
 
     let instance = this._cache.get(id);
     if (instance) {
-      this.onAccess?.(instance);
+      await this.onAccess?.(instance);
       return instance;
     }
 
     const revived = this._weakRefs.get(id)?.deref();
     if (revived) {
       this.set(revived);
-      this.onAccess?.(revived);
+      await this.onAccess?.(revived);
       return revived;
     }
 
@@ -74,14 +74,17 @@ export default abstract class LifecycleCachedManager<
 
     try {
       const instance = await this.onLoad(raw);
-      this.onAccess?.(instance);
+      await this.onAccess?.(instance);
       this.set(instance);
       return instance;
     } catch (e) {
       this.bot?.logger.error(
         "LifecycleCachedManager",
         "Instance failed to load properly",
-        { id, e },
+        {
+          id,
+          e,
+        },
       );
     }
 
@@ -106,14 +109,17 @@ export default abstract class LifecycleCachedManager<
 
         try {
           const instance = await this.onLoad(doc as DB);
-          this.onAccess?.(instance);
+          void this.onAccess?.(instance);
           this.set(instance);
           total.push(instance);
         } catch (e) {
           this.bot?.logger.error(
             "LifecycleCachedManager",
             "Instance failed to load properly",
-            { id: doc._id, e },
+            {
+              id: doc._id,
+              e,
+            },
           );
         }
 

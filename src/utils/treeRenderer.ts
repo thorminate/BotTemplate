@@ -53,7 +53,7 @@ function renderNode(
   prefix: string,
   isLast: boolean,
   align: boolean,
-  maxNameLen: number
+  maxNameLen: number,
 ): string {
   const branch = isLast ? "└─ " : "├─ ";
   const name = align ? node.name.padEnd(maxNameLen, " ") : node.name;

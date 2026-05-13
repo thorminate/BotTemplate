@@ -2,7 +2,7 @@ import BaseManager from "#manager/baseManager.js";
 
 export default abstract class CachedManager<
   Holds,
-  Key = string
+  Key = string,
 > extends BaseManager {
   protected _cache: Map<Key, Holds> = new Map<Key, Holds>();
   protected _ready = false;
@@ -22,7 +22,7 @@ export default abstract class CachedManager<
 
     this.set(instance);
 
-    if (runOnAccess) this.onAccess?.(instance);
+    if (runOnAccess) await this.onAccess?.(instance);
     return instance;
   }
 

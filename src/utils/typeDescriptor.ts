@@ -32,7 +32,7 @@ export type PrimitiveConstructor =
  * ========== */
 
 export type TypeDescriptorResolver = (
-  value: SerializedData
+  value: SerializedData,
 ) =>
   | NonResolvableTypeDescriptor
   | Promise<NonResolvableTypeDescriptor | undefined>
@@ -74,15 +74,18 @@ export interface ResolvableType {
 
 export type ClassConstructor = new (...args: unknown[]) => unknown;
 
-export type TypeDescriptor =
-  | PrimitiveConstructor
-  | ClassConstructor
+export type AbstractTypeDescriptor =
   | ArrayTypeDescriptor
   | MapDescriptor
   | SetDescriptor
   | RecordDescriptor
   | UnknownTypeDescriptor
   | ResolvableType;
+
+export type TypeDescriptor =
+  | PrimitiveConstructor
+  | ClassConstructor
+  | AbstractTypeDescriptor;
 
 export type NonResolvableTypeDescriptor =
   | PrimitiveConstructor
@@ -103,18 +106,18 @@ export type TypeDescriptorValue<T extends TypeDescriptor> =
   T extends StringConstructor
     ? string
     : T extends NumberConstructor
-    ? number
-    : T extends BooleanConstructor
-    ? boolean
-    : T extends DateConstructor
-    ? Date
-    : T extends ClassConstructor
-    ? InstanceType<T>
-    : T extends ArrayTypeDescriptor
-    ? Array<TypeDescriptorValue<T["of"]>>
-    : T extends UnknownTypeDescriptor
-    ? unknown
-    : never;
+      ? number
+      : T extends BooleanConstructor
+        ? boolean
+        : T extends DateConstructor
+          ? Date
+          : T extends ClassConstructor
+            ? InstanceType<T>
+            : T extends ArrayTypeDescriptor
+              ? Array<TypeDescriptorValue<T["of"]>>
+              : T extends UnknownTypeDescriptor
+                ? unknown
+                : never;
 
 /* =====================
  *  Constants & helpers
@@ -142,25 +145,42 @@ export function dynamicType(resolver: TypeDescriptorResolver): ResolvableType {
   return { kind: "resolvable", resolver };
 }
 
+export function describeType(type: TypeDescriptor): string {
+  if (typeof type === "function") {
+    return type.name || "[anonymous constructor]";
+  }
+
+  switch (type.kind) {
+    case "array":
+      return `Array<${describeType(type.of)}>`;
+    case "map":
+      return `Map<${describeType(type.key)}, ${describeType(type.value)}>`;
+    case "set":
+      return `Set<${describeType(type.of)}>`;
+    case "record":
+      return `Record<string, ${describeType(type.of)}>`;
+    case "unknown":
+      return "unknown";
+    case "resolvable":
+      return "[resolvable]";
+    default:
+      return "[invalid type]";
+  }
+}
+
 /* ============
  *  Resolution
  * ============ */
 
 export async function literalOf(
   descriptor: TypeDescriptor,
-  value: SerializedData
-): Promise<NonResolvableTypeDescriptor | undefined> {
-  // primitives & class constructors resolve to themselves
-  if (isPrimitive(descriptor) || typeof descriptor === "function") {
-    return descriptor as NonResolvableTypeDescriptor;
-  }
-
-  if (descriptor.kind === "resolvable") {
+  value: SerializedData,
+): Promise<NonResolvableTypeDescriptor> {
+  if (isResolvableType(descriptor)) {
     return (await descriptor.resolver(value)) ?? Unknown;
   }
 
-  // array / unknown are already literal
-  return descriptor;
+  return descriptor as NonResolvableTypeDescriptor;
 }
 
 /* ========
@@ -168,9 +188,99 @@ export async function literalOf(
  * ======== */
 
 export function isPrimitive(
-  type: TypeDescriptor
+  type: TypeDescriptor,
 ): type is PrimitiveConstructor {
   return (
-    type === String || type === Number || type === Boolean || type === Date
+    type === String ||
+    type === Number ||
+    type === Boolean ||
+    type === Date ||
+    type === BigInt ||
+    type === RegExp ||
+    type === URL ||
+    type === Error ||
+    isTypedArrayConstructor(type)
+  );
+}
+
+export function isTypedArrayConstructor(
+  value: unknown,
+): value is TypedArrayConstructor {
+  return (
+    value === Uint8Array ||
+    value === Uint16Array ||
+    value === Uint32Array ||
+    value === Int8Array ||
+    value === Int16Array ||
+    value === Int32Array ||
+    value === Float32Array ||
+    value === Float64Array ||
+    value === BigInt64Array ||
+    value === BigUint64Array
+  );
+}
+
+export const isResolvableType = (t: TypeDescriptor): t is ResolvableType =>
+  hasKind(t, "resolvable") && typeof t.resolver === "function";
+
+export const isArrayType = (t: TypeDescriptor): t is ArrayTypeDescriptor =>
+  hasKind(t, "array") && "of" in t && isTypeDescriptor(t.of);
+
+export const isMapType = (t: TypeDescriptor): t is MapDescriptor =>
+  hasKind(t, "map") &&
+  "key" in t &&
+  isTypeDescriptor(t.key) &&
+  "value" in t &&
+  isTypeDescriptor(t.value);
+
+export const isSetType = (t: TypeDescriptor): t is SetDescriptor =>
+  hasKind(t, "set") && "of" in t && isTypeDescriptor(t.of);
+
+export const isRecordType = (t: TypeDescriptor): t is RecordDescriptor =>
+  hasKind(t, "record") && "of" in t && isTypeDescriptor(t.of);
+
+export const isUnknownType = (t: TypeDescriptor): t is UnknownTypeDescriptor =>
+  hasKind(t, "unknown");
+
+export function isTypeDescriptor(type: unknown): type is TypeDescriptor {
+  if (typeof type === "function") return true;
+
+  if (typeof type !== "object" || type === null) return false;
+
+  const t = type as AbstractTypeDescriptor;
+
+  switch (t.kind) {
+    case "array":
+      return isTypeDescriptor(t.of);
+
+    case "map":
+      return isTypeDescriptor(t.key) && isTypeDescriptor(t.value);
+
+    case "set":
+      return isTypeDescriptor(t.of);
+
+    case "record":
+      return isTypeDescriptor(t.of);
+
+    case "unknown":
+      return true;
+
+    case "resolvable":
+      return typeof t.resolver === "function";
+
+    default:
+      return false;
+  }
+}
+
+function hasKind<K extends AbstractTypeDescriptor["kind"]>(
+  value: unknown,
+  kind: K,
+): value is { kind: K } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "kind" in value &&
+    value.kind === kind
   );
 }

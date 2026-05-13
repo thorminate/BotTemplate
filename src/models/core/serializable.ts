@@ -1,6 +1,7 @@
 import ConcreteConstructor from "#utils/concreteConstructor.js";
 import ContextualError from "#utils/contextualError.js";
 import TypeDescriptor, {
+  describeType,
   literalOf,
   NonResolvableTypeDescriptor,
   TypedArrayConstructor,
@@ -49,9 +50,9 @@ export interface Fields<Shape extends FieldSchema> {
 
 export type FieldDiff<
   PrevShape extends FieldSchema,
-  Add extends Record<string, FieldData> | never = never,
-  Update extends Partial<PrevShape> | never = never,
-  Remove extends keyof PrevShape | never = never,
+  Add extends Record<string, FieldData> = never,
+  Update extends Partial<PrevShape> = never,
+  Remove extends keyof PrevShape = never,
 > = {
   add?: Add extends never ? undefined : Add;
   update?: Update extends never ? undefined : Update;
@@ -794,7 +795,7 @@ export default abstract class Serializable<T extends object> {
         throw new SerializerError(
           this.name,
           "Serializable._deserializeValue",
-          `Type mismatch: ${value} (${parentKey}) is not ${type}`,
+          `Type mismatch: value (${parentKey}) is not ${describeType(type)}`,
           { type, value, parent, unresolved },
         );
       }

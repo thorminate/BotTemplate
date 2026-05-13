@@ -135,7 +135,7 @@ export default class profileEventsManager extends EventEmitter {
   constructor(profile: profile) {
     super();
     this.parent = profile;
-    this.setUpListeners();
+    void this.setUpListeners();
   }
 
   call<T extends keyof ProfileEvents>(e: T, ...args: ProfileEvents[T]): boolean;

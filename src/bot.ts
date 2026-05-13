@@ -127,11 +127,12 @@ export default class Bot extends Client {
         o.commands.loadAll(),
         o.mentionableSelectMenus.loadAll(),
         o.modals.loadAll(),
-        o.profiles.markReady(),
         o.roleSelectMenus.loadAll(),
         o.stringSelectMenus.loadAll(),
         shouldInitCLI ? o.cli.init() : null,
       ]);
+
+      o.profiles.markReady();
 
       this.logger.info("CacheOrchestrator", "All caches made");
     } catch (e) {
@@ -204,7 +205,7 @@ export default class Bot extends Client {
     const mdbUri = process.env.MONGODB_URI;
     const dscToken = process.env.DISCORD_TOKEN;
 
-    (async () => {
+    void (async () => {
       try {
         if (!dscToken || !mdbUri) {
           log.fatal("Missing token(s)", {
@@ -229,8 +230,8 @@ export default class Bot extends Client {
             "Established connection to external services.",
           );
           this.db = db;
-          process.on("SIGINT", () => {
-            mongoose.connection.close();
+          process.on("SIGINT", async () => {
+            await mongoose.connection.close();
           });
         });
 
@@ -239,7 +240,7 @@ export default class Bot extends Client {
         await this.makeAllCaches(this);
       } catch (e) {
         log.fatal("Failed to start Bot", e);
-        this.exit(1);
+        await this.exit(1);
       }
     })();
 

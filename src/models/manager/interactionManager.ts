@@ -23,7 +23,7 @@ export default abstract class InteractionManager<
     ).default as T;
 
     try {
-      this.onAccess?.(imported);
+      await this.onAccess?.(imported);
       this.set(imported);
       return imported;
     } catch (e) {
@@ -58,7 +58,7 @@ export default abstract class InteractionManager<
 
       try {
         if (id && (!noDuplicates || !this.exists(id))) {
-          this.onAccess?.(imported);
+          await this.onAccess?.(imported);
           this.set(imported);
           total.push(imported);
         }
