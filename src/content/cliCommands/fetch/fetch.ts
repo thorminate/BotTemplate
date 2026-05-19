@@ -1,4 +1,4 @@
-import CLICommand from "#cli/cliCommand.js";
+import CLICommand from "#core/cliCommand.js";
 
 export default new CLICommand({
   name: "fetch",
@@ -23,6 +23,14 @@ export default new CLICommand({
           await bot.profiles.get(primaryArgs[1]),
         );
         break;
+      }
+      case "state": {
+        log.info("Fetched state data", bot.state);
+        break;
+      }
+      default: {
+        log.error("Invalid argument, requires a fetchable type (profile)");
+        return;
       }
     }
   },

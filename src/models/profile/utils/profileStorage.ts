@@ -13,7 +13,7 @@ export default class profileStorage {
   @prop({ type: Number, required: true })
   v!: number; // version
   @prop({ type: Buffer, required: true })
-  d!: Buffer; // rawprofile
+  d!: Buffer; // rawProfile
 
   constructor({ _id, d, v }: SerializedData) {
     this._id = _id!;

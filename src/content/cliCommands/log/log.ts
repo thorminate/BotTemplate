@@ -1,4 +1,4 @@
-import CLICommand from "#cli/cliCommand.js";
+import CLICommand from "#core/cliCommand.js";
 import { LogType } from "#utils/log.js";
 
 export default new CLICommand({

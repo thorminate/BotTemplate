@@ -7,10 +7,10 @@ import profileEventDeclaration, {
   ProfileEventParams,
 } from "#core/profileEvent.js";
 import bot from "#~/index.js";
-import Time from "#models/core/time.js";
 
 export interface ProfileEvents {
-  tick: [time: Time];
+  // fill in however you wish, the tuple will be the args that are passed to the event.
+  example: [string, number];
 }
 
 export type ProfileEventUnion<
@@ -25,7 +25,7 @@ export type ProfileEventUnion<
 
 export type AnyProfileEvent = ProfileEventUnion<ProfileEvents>;
 
-export default class profileEventsManager extends EventEmitter {
+export default class ProfileEventsManager extends EventEmitter {
   parent: profile;
 
   override emit<Event extends keyof ProfileEvents>(

@@ -21,7 +21,7 @@ export default new Interaction({
         ),
     ),
 
-  interactionType: InteractionTypes.Modal,
+  type: InteractionTypes.Modal,
   ephemeral: true,
 
   callback: async ({ context }) => {

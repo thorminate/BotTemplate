@@ -248,9 +248,11 @@ export default abstract class Serializable<T extends object> {
 
   protected static readonly requiredFields: string[] = [];
   protected static readonly excluded: string[] = [];
-  protected static serializerRoot?: SerializableStatic;
   static readonly fields: Fields<FieldSchema>[];
   static readonly migrators: MigrationEntry[];
+  protected get _inspectExcludedKeys(): (string | symbol)[] {
+    return ["_internalUnknownFields"];
+  }
 
   private static _cache = new WeakMap<SerializableStatic, SerializableCache>();
 
@@ -275,7 +277,7 @@ export default abstract class Serializable<T extends object> {
   // =======================
 
   private static getSerializerRoot() {
-    return this.serializerRoot ?? (this as unknown as SerializableStatic);
+    return this as SerializableStatic;
   }
 
   // =========================
@@ -425,9 +427,8 @@ export default abstract class Serializable<T extends object> {
         d: data,
       } as SerializedData;
 
-      const id = (this as unknown as { _id?: string })._id;
-      if (id !== undefined) {
-        obj._id = id;
+      if ("id" in this && typeof this.id === "string" && this.id) {
+        obj._id = this.id;
       }
 
       return obj as SerializedData;
@@ -1186,19 +1187,11 @@ export default abstract class Serializable<T extends object> {
       return `[${this.constructor.name}]`;
     }
 
+    const excluded = new Set(this._inspectExcludedKeys);
     const clone: Record<string, unknown> = {};
 
     for (const key of Reflect.ownKeys(this)) {
-      if (
-        key === "_internalUnknownFields" ||
-        key === "excluded" ||
-        key === "migrators" ||
-        key === "fields" ||
-        key === "parent"
-      ) {
-        continue;
-      }
-
+      if (excluded.has(key as string)) continue;
       clone[key as string] = (this as unknown as Record<string, unknown>)[
         key as string
       ];

@@ -1,4 +1,4 @@
-import CLICommand from "#cli/cliCommand.js";
+import CLICommand from "#core/cliCommand.js";
 import renderTree, { Tree } from "#utils/treeRenderer.js";
 
 export default new CLICommand({

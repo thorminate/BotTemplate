@@ -24,7 +24,6 @@
     "#utils/*": "./dist/utils/*",
     "#profile/*": "./dist/models/profile/*",
     "#core/*": "./dist/models/core/*",
-    "#cli/*": "./dist/models/cli/*",
     "#manager/*": "./dist/models/manager/*",
     "#models/*": "./dist/models/*",
     "#buttons/*": "./dist/content/buttons/*",

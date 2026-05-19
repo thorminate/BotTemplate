@@ -24,6 +24,7 @@ A modern, type-safe Discord bot framework built with **Discord.js**, **TypeScrip
 - **Node.js**: 25.2.1 (enforced via `engines.strict`)
 - **pnpm**: 10.27.0 (required package manager)
 - **MongoDB**: Local or cloud instance (e.g., MongoDB Atlas)
+- **Vite Plus**: 0.1.21 (required for development and linting)
 
 ### Installation
 
@@ -37,7 +38,7 @@ A modern, type-safe Discord bot framework built with **Discord.js**, **TypeScrip
 2. Install dependencies:
 
    ```bash
-   pnpm install
+   vp install
    ```
 
 3. Start the bot:
@@ -54,7 +55,8 @@ A modern, type-safe Discord bot framework built with **Discord.js**, **TypeScrip
 
 ```tree
 src/
-├── bot.ts              # Main bot entry point
+├── index.ts            # Main entry point
+├── bot.ts              # Bot definition
 ├── config.ts           # Configuration management
 ├── content/            # Discord interactions (commands, buttons, modals, menus)
 │   ├── commands/       # Slash commands
@@ -65,11 +67,11 @@ src/
 ├── events/             # Discord event listeners
 ├── handlers/           # Event and interaction handlers
 ├── managers/           # Business logic managers
-├── models/             # Database models
-│   ├── core/           # Core database schemas
-│   ├── profile/        # User profile schemas
-│   ├── cli/            # CLI-related models
-│   └── manager/        # Manager-related schemas
+├── models/             # Shapes and data models (not to be confused with Mongoose models)
+│   ├── core/           # Core models, like bot config and interactions.
+│   ├── profile/        # User profiles and per-user settings.
+│   ├── cli/            # CLI tooling
+│   └── manager/        # Manager tech
 └── utils/              # Utility functions
 ```
 
@@ -83,24 +85,22 @@ Create a new command in `src/content/commands/`:
 
 ```typescript
 import { SlashCommandBuilder } from "discord.js";
-import Interaction, {
-  CommandContext,
-  InteractionTypes,
-} from "#core/interaction.js";
+import Interaction, { InteractionTypes } from "#core/interaction.js";
 
 export default new Interaction({
-  data: new SlashCommandBuilder()
-    .setName("ping")
-    .setDescription("Responds with pong"),
+  data: new SlashCommandBuilder().setName("ping").setDescription("Ping pong"),
 
-  interactionType: InteractionTypes.Command,
+  type: InteractionTypes.Command,
+  ephemeral: true,
 
-  callback: async ({ context }: { context: CommandContext }) => {
-    await context.reply("Pong!");
+  callback: async ({ context }) => {
+    await context.editReply({
+      content: "Pong!",
+    });
   },
 
-  onError: async (error, { bot }) => {
-    bot.logger.error("PingCommand", "Command Error", error);
+  onError: (e, bot) => {
+    bot.logger.error("PingCommand", "Command Error", e);
   },
 });
 ```
@@ -111,10 +111,7 @@ Create a new button in `src/content/buttons/`:
 
 ```typescript
 import { CallbackButtonBuilder } from "#core/interaction.js";
-import Interaction, {
-  ButtonContext,
-  InteractionTypes,
-} from "#core/interaction.js";
+import Interaction, { InteractionTypes } from "#core/interaction.js";
 
 export default new Interaction({
   data: new CallbackButtonBuilder()
@@ -122,10 +119,14 @@ export default new Interaction({
     .setLabel("Click Me")
     .setPrimary(),
 
-  interactionType: InteractionTypes.Button,
+  type: InteractionTypes.Button,
 
-  callback: async ({ context }: { context: ButtonContext }) => {
+  callback: async ({ context }) => {
     await context.reply("Button clicked!");
+  },
+
+  onError: async (error, bot) => {
+    bot.logger.error("ButtonTemplate", "Button Error", error);
   },
 });
 ```
@@ -136,46 +137,51 @@ Create a new modal in `src/content/modals/`:
 
 ```typescript
 import {
+  LabelBuilder,
   ModalBuilder,
   TextInputBuilder,
   TextInputStyle,
-  ActionRowBuilder,
 } from "discord.js";
-import Interaction, {
-  ModalContext,
-  InteractionTypes,
-} from "#core/interaction.js";
+import Interaction, { InteractionTypes } from "#core/interaction.js";
 
 export default new Interaction({
   data: new ModalBuilder()
     .setCustomId("myModal")
     .setTitle("My Modal")
-    .addComponents(
-      new ActionRowBuilder<TextInputBuilder>().addComponents(
-        new TextInputBuilder()
-          .setCustomId("textInput")
-          .setLabel("Enter something")
-          .setStyle(TextInputStyle.Short),
-      ),
+    .addLabelComponents(
+      new LabelBuilder()
+        .setLabel("Input Area")
+        .setTextInputComponent(
+          new TextInputBuilder()
+            .setCustomId("template")
+            .setStyle(TextInputStyle.Short)
+            .setRequired(true),
+        ),
     ),
 
-  interactionType: InteractionTypes.Modal,
+  type: InteractionTypes.Modal,
+  ephemeral: true,
 
-  callback: async ({ context }: { context: ModalContext }) => {
-    const input = context.fields.getTextInputValue("textInput");
-    await context.reply(`You entered: ${input}`);
+  callback: async ({ context }) => {
+    await context.editReply({
+      content: "Template modal executed!",
+    });
+  },
+
+  onError: (e, bot) => {
+    bot.logger.error("ModalTemplate", "Modal Error", e);
   },
 });
 ```
 
 ### Creating an Event Handler
 
-Create a new event in `src/events/`:
+Create a new file in in `src/events/bot/clientReady/`:
 
 ```typescript
 import { BotEvent } from "#core/botEvent.js";
 
-export default new BotEvent<"ready">({
+export default new BotEvent<"clientReady">({
   async callback({ bot }) {
     bot.logger.info("BotReady", `Logged in as ${bot.user?.tag}`);
   },
@@ -276,7 +282,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Author
 
-**thorminate**
+### thorminate
 
 - GitHub: [@thorminate](https://github.com/thorminate)
 - Email: <inquiries@thorminate.com>

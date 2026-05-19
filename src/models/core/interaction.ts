@@ -153,7 +153,7 @@ type RawInteractionTypeFromInteractionType<T extends InteractionTypes> =
 
 export interface SeeInteractionErrorPropertyForMoreDetails_1 {
   /**
-   * ❌ ERROR: `passprofile` must be `true` if `environmentOnly` is `true`.
+   * ❌ ERROR: `passProfile` must be `true` if `environmentOnly` is `true`.
    * Fix your arguments to the interaction constructor.
    */
   error: never;
@@ -161,7 +161,7 @@ export interface SeeInteractionErrorPropertyForMoreDetails_1 {
 
 export interface SeeInteractionErrorPropertyForMoreDetails_2 {
   /**
-   * ❌ ERROR: `passprofile` must be `true` if `passEnvironment` is `true`.
+   * ❌ ERROR: `passProfile` must be `true` if `passEnvironment` is `true`.
    * Fix your arguments to the interaction constructor.
    */
   error: never;
@@ -169,7 +169,7 @@ export interface SeeInteractionErrorPropertyForMoreDetails_2 {
 
 export interface SeeInteractionErrorPropertyForMoreDetails_3 {
   /**
-   * ❌ ERROR: `passprofile` must be `true` if `passEnvironment` is `true` or `environmentOnly` is `true`.
+   * ❌ ERROR: `passProfile` must be `true` if `passEnvironment` is `true` or `environmentOnly` is `true`.
    * Fix your arguments to the interaction constructor.
    */
   error: never;
@@ -235,7 +235,7 @@ export default class Interaction<
 > {
   id?: string;
   data!: BuilderTypeFromInteractionType<InteractionType>;
-  interactionType!: InteractionType;
+  type!: InteractionType;
   permissionsRequired?: Array<PermissionResolvable>;
   adminOnly?: boolean;
   acknowledge?: Acknowledge;
@@ -254,17 +254,6 @@ export default class Interaction<
       AutocompletePassProfile
     >,
   ) {
-    const interactionTypeToBuilderMap = {
-      button: ButtonBuilder,
-      channelSelectMenu: ChannelSelectMenuBuilder,
-      command: SlashCommandBuilder,
-      mentionableSelectMenu: MentionableSelectMenuBuilder,
-      modal: ModalBuilder,
-      roleSelectMenu: RoleSelectMenuBuilder,
-      stringSelectMenu: StringSelectMenuBuilder,
-      userSelectMenu: UserSelectMenuBuilder,
-    } as const;
-
     o.ephemeral ??= false;
     o.permissionsRequired ??= [];
     o.adminOnly ??= false;
@@ -272,8 +261,9 @@ export default class Interaction<
     o.passProfile ??= false as PassProfile;
     o.acknowledge ??= true as Acknowledge;
 
-    return merge(this, o, {
-      data: interactionTypeToBuilderMap[o.interactionType],
-    });
+    const clean = merge(this, o);
+
+    // keep data prototype intact, `merge` only copies values
+    clean.data = o.data;
   }
 }

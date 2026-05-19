@@ -1,5 +1,5 @@
 import bot from "#~/index.js";
-import CLICommand from "#cli/cliCommand.js";
+import CLICommand from "#core/cliCommand.js";
 
 export default new CLICommand({
   name: "clear",

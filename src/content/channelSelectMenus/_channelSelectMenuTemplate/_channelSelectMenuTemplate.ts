@@ -7,7 +7,7 @@ export default new Interaction({
     .setCustomId("_channelSelectMenuTemplate") // Should always be the same as the filename
     .setPlaceholder("Template"),
 
-  interactionType: InteractionTypes.ChannelSelectMenu,
+  type: InteractionTypes.ChannelSelectMenu,
   ephemeral: true,
   acknowledge: true,
   passProfile: false,

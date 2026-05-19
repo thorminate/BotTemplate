@@ -11,6 +11,7 @@ import { arrayOf, mapOf, setOf } from "#utils/typeDescriptor.js";
 //import { deflateSync } from "zlib";
 //import ansis from "ansis";
 import { randomBytes } from "crypto";
+import { greenBright, red } from "ansis";
 
 // #region Test Models
 interface RawTestModel {
@@ -137,12 +138,14 @@ class MigrationTestModel extends Serializable<RawMigrationModel> {
 
 export default new BotEvent<"ready">({
   callback: async ({ bot }) => {
+    if (!bot.config.test) return;
+
     const log = bot.logger.for("TestRunner");
     log.info("Running tests...");
 
     let test = true;
 
-    // #region Serializer Tests'
+    // #region Serializable Tests
 
     const randomBuffer = randomBytes(1024 * 512); // 512KB
 
@@ -212,7 +215,8 @@ export default new BotEvent<"ready">({
 
     const serializedBinary = await model.serialize({ transport: "binary" });
 
-    /*
+    /* Serializer benchmarks
+
     // Warmup
     for (let i = 0; i < 100; i++) {
       await TestModel.deserialize(await model.serialize());
@@ -1558,9 +1562,8 @@ export default new BotEvent<"ready">({
         test = false;
       }
     }
-    // #endregion
 
-    // Migration Test
+    // Migrations
     const oldData: SerializedData = {
       v: 1,
       d: {
@@ -1602,12 +1605,21 @@ export default new BotEvent<"ready">({
       });
       test = false;
     }
+    // #endregion
+
+    // #region Profiles
+
+    const profile = await bot.profiles.getOrCreate(bot.user!);
+    if (!profile) {
+      log.error("TestRunner", "Failed to get self profile");
+      test = false;
+    }
+
+    //TODO: more tests with profiles
 
     // #endregion
 
-    if (test) {
-      log.info("All tests passed!");
-    }
+    log.info("Test Result: " + (test ? greenBright`PASSED` : red`FAILED`));
   },
 
   onError: async (e, { bot }) => {

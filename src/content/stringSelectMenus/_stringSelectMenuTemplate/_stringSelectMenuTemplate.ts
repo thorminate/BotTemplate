@@ -6,7 +6,7 @@ export default new Interaction({
     .setCustomId("_roleSelectMenuTemplate") // Should always be the same as the filename
     .setPlaceholder("Template"),
 
-  interactionType: InteractionTypes.StringSelectMenu,
+  type: InteractionTypes.StringSelectMenu,
   ephemeral: true,
 
   callback: async ({ context }) => {

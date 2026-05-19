@@ -4,7 +4,7 @@ import { Collection } from "discord.js";
 
 export default abstract class LifecycleCachedManager<
   Holds extends {
-    _id: string;
+    id: string;
   },
   DB extends {
     _id: string;
@@ -134,6 +134,6 @@ export default abstract class LifecycleCachedManager<
   }
 
   protected override async _existsSlow(id: string): Promise<boolean> {
-    return !!(await this.model().findById({ _id: id }).lean());
+    return !!(await this.model().exists({ _id: id }));
   }
 }

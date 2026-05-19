@@ -1,4 +1,4 @@
-import CLICommand from "#cli/cliCommand.js";
+import CLICommand from "#core/cliCommand.js";
 
 export default new CLICommand({
   name: "exit",
@@ -7,7 +7,6 @@ export default new CLICommand({
   acceptsPrimaryArg: false,
   shouldReprompt: false,
   async execute({ bot }) {
-    bot.logger.warn("ExitCLICommand", "Shutting down...");
     await bot.exit();
   },
 });

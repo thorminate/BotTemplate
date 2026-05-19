@@ -2,7 +2,7 @@ import path from "path";
 import Bot from "#~/bot.js";
 import { fileURLToPath, pathToFileURL } from "url";
 import getAllFiles from "#utils/getAllFiles.js";
-import CLICommand, { CLIOption, CLIOptionResult } from "#cli/cliCommand.js";
+import CLICommand, { CLIOption, CLIOptionResult } from "#core/cliCommand.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -126,6 +126,8 @@ export default class CLI {
       }
 
       try {
+        await this.bot.ready;
+
         await commandToExecute.execute({
           bot: this.bot,
           options: providedOptions,

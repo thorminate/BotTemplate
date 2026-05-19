@@ -6,7 +6,7 @@ export default new Interaction({
     .setName("_commandTemplate") // Should always be the same as the filename
     .setDescription("Template"),
 
-  interactionType: InteractionTypes.Command,
+  type: InteractionTypes.Command,
   ephemeral: true,
 
   callback: async ({ context }) => {

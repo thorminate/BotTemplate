@@ -1,5 +1,5 @@
 import run from "package-run";
-import CLICommand from "#cli/cliCommand.js";
+import CLICommand from "#core/cliCommand.js";
 import bot from "#~/index.js";
 
 export default new CLICommand({

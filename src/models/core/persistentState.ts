@@ -12,18 +12,24 @@ import semibinaryToBuffer from "../profile/utils/semibinaryToBuffer.js";
 
 type RawPersistentState = {
   time: Time;
+  lastCommandDeployHash: string;
 };
 
 const v1 = defineField(baseFields, {
   add: {
     time: { id: 0, type: Time as ClassConstructor },
+    lastCommandDeployHash: { id: 1, type: String },
   },
 });
 
-export default class PersistentState extends Serializable<RawPersistentState> {
+export default class PersistentState
+  extends Serializable<RawPersistentState>
+  implements RawPersistentState
+{
   static override fields = [v1];
   static override migrators = [];
   time = new Time(0, 0, 0, 0);
+  lastCommandDeployHash: string = "";
 
   async save() {
     const serialized = await this.serialize();
@@ -42,7 +48,6 @@ export default class PersistentState extends Serializable<RawPersistentState> {
     if (!state) {
       return new PersistentState();
     }
-
     const uncompressed = (() => {
       const uncompressed = decode(
         inflateSync(semibinaryToBuffer(state.d as unknown as Buffer)),
@@ -55,7 +60,7 @@ export default class PersistentState extends Serializable<RawPersistentState> {
       return obj;
     })();
 
-    return PersistentState.deserialize(uncompressed);
+    return await PersistentState.deserialize(uncompressed);
   }
 }
 

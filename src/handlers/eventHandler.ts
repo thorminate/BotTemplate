@@ -40,6 +40,8 @@ export default async (bot: Bot) => {
 
           const params = new BotEventParams(bot, ...args);
 
+          await bot.ready;
+
           await eventModule.default.callback(params).catch((e: unknown) => {
             eventModule.default.onError(e, params);
           });

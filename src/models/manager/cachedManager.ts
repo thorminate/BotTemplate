@@ -63,6 +63,7 @@ export default abstract class CachedManager<
       this.emit("ready");
     }
   }
+
   protected async waitUntilReady() {
     if (!this._ready) {
       return new Promise<void>((resolve) => {

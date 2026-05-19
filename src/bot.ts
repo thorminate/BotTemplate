@@ -14,7 +14,7 @@ import StringSelectMenuManager from "#managers/stringSelectMenuManager.js";
 import UserSelectMenuManager from "#managers/userSelectMenuManager.js";
 import ProfileManager from "#managers/profileManager.js";
 import { IPackageJson } from "package-json-type";
-import BotCLI from "#cli/cli.js";
+import BotCLI from "#core/cli.js";
 import config from "#~/config.js";
 import Time from "./models/core/time.js";
 import PersistentState from "./models/core/persistentState.js";
@@ -46,10 +46,15 @@ export default class Bot extends Client {
   stringSelectMenus = new StringSelectMenuManager(this);
   userSelectMenus = new UserSelectMenuManager(this);
   cli = new BotCLI(this);
-  state: PersistentState = new PersistentState();
+  state = new PersistentState();
   config = config;
 
   logger: Logger;
+
+  private _readyPromise: Promise<void> | null = null;
+  get ready() {
+    return this._readyPromise || Promise.resolve();
+  }
 
   get time() {
     return this.state.time;
@@ -62,6 +67,7 @@ export default class Bot extends Client {
   }
 
   async exit(code: number = 0) {
+    this.logger.warn("Process", "Shutting down...");
     this.logger.setShouldReprompt(false);
     try {
       await this.fullSave();
@@ -89,7 +95,7 @@ export default class Bot extends Client {
       // if the profile has not been accessed within the alloted tick, unload the profile from the cache
       if (diff > this.config.tickRate) {
         await profile.commit(false);
-        this.profiles.release(profile._id);
+        this.profiles.release(profile.id);
       } else {
         await profile.commit();
       }
@@ -205,7 +211,7 @@ export default class Bot extends Client {
     const mdbUri = process.env.MONGODB_URI;
     const dscToken = process.env.DISCORD_TOKEN;
 
-    void (async () => {
+    this._readyPromise = (async () => {
       try {
         if (!dscToken || !mdbUri) {
           log.fatal("Missing token(s)", {

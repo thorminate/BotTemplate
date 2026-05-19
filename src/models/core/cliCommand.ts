@@ -5,10 +5,21 @@ import merge from "#utils/merge.js";
 
 export type CLIOption<
   TName extends string = string,
-  TTransform extends (raw: string) => any = (raw: string) => string | undefined,
+  TTransform extends (val: string) => any = (val: string) => string | undefined,
 > = {
+  /**
+   * The name of the option
+   */
+
   name: TName;
+  /**
+   * The description of the option
+   */
   description: string;
+
+  /**
+   * Allows you to do runtime type validation on the option and transform it before CLI callback is called.
+   */
   transform?: TTransform;
 };
 

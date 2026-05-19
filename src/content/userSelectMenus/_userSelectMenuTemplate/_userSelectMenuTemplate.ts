@@ -6,7 +6,7 @@ export default new Interaction({
     .setCustomId("_userSelectMenuTemplate") // Should always be the same as the filename
     .setPlaceholder("Template"),
 
-  interactionType: InteractionTypes.UserSelectMenu,
+  type: InteractionTypes.UserSelectMenu,
   ephemeral: true,
 
   callback: async ({ context }) => {

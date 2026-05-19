@@ -11,41 +11,15 @@ import { SerializedData } from "#core/serializable.js";
 import { inflateSync } from "zlib";
 import ProfileEventsManager from "#profile/utils/profileEvents.js";
 import LifecycleCachedManager from "#manager/lifecycleCachedManager.js";
-import Time from "#models/core/time.js";
 
-export type ProfileCreationResult =
-  | "profileAlreadyExists"
-  | "notAnImageUrl"
-  | "internalError";
-
-export interface ProfileCreationOptions {
-  user: User;
-  name: string;
-  avatar: string;
-  race?: string;
-}
-
-async function isImageUrl(url: string) {
-  try {
-    const response = await fetch(url, { method: "HEAD" });
-
-    if (!response.ok) {
-      return false;
-    }
-
-    const contentType = response.headers.get("content-type");
-    return contentType && contentType.startsWith("image/");
-  } catch {
-    return false;
-  }
-}
+export type ProfileCreationResult = "profileAlreadyExists";
 
 export default class PlayerManager extends LifecycleCachedManager<
   Profile,
   ProfileStorage
 > {
   getKey(instance: Profile): string {
-    return instance._id;
+    return instance.id;
   }
 
   model(): Model<ProfileStorage> {
@@ -66,7 +40,7 @@ export default class PlayerManager extends LifecycleCachedManager<
     if (!rawPlayer) {
       this.bot?.logger.error(
         "ProfileManager.onSave",
-        `Profile ${inst._id} could not be serialized, skipping save`,
+        `Profile ${inst.id} could not be serialized, skipping save`,
         inst,
       );
       return;
@@ -98,20 +72,6 @@ export default class PlayerManager extends LifecycleCachedManager<
     inst.user = await inst.fetchUser();
     inst.dmChannel = await inst.fetchDMChannel();
 
-    // Catch up on lost ticks
-    const lastTick = inst.lastTicked.clone();
-    const diff = inst.lastTicked.timeDiff(Time.now());
-
-    for (let i = 1; i <= diff; i++) {
-      lastTick.addTime(i);
-      aeonix.logger.debug(
-        "PlayerManager.onLoad",
-        "Catching up ticks",
-        lastTick,
-      );
-      await inst.emit("tick", lastTick);
-    }
-
     return inst;
   }
 
@@ -119,24 +79,23 @@ export default class PlayerManager extends LifecycleCachedManager<
     return (await this.exists(id)) ? new ProfileRef(id) : undefined;
   }
 
-  async create({
-    user,
-    name,
-    avatar,
-    race,
-  }: ProfileCreationOptions): Promise<Profile | ProfileCreationResult> {
+  async getOrCreate(user: User): Promise<Profile> {
+    const profile = (await this.get(user.id)) ?? (await this.create(user));
+    if (typeof profile === "string")
+      throw new Error("Error getting or creating profile: " + profile);
+    return profile;
+  }
+
+  async create(user: User): Promise<Profile | ProfileCreationResult> {
     if (await aeonix.profiles.exists(user.id)) return "profileAlreadyExists";
 
-    if (!avatar) avatar = user.displayAvatarURL();
-    if (!(await isImageUrl(avatar))) return "notAnImageUrl";
-
-    const profile = await Profile.create({ user, name, avatar, race });
+    const profile = await Profile.create(user);
 
     aeonix.profiles.set(profile);
-    aeonix.profiles.markCreated(profile._id);
+    aeonix.profiles.markCreated(profile.id);
 
-    profile.user = await profile.fetchUser();
-    profile.dmChannel = await profile.user?.createDM().catch(() => undefined);
+    profile.user = user;
+    await profile.fetchDMChannel();
 
     profile._events = new ProfileEventsManager(profile);
 

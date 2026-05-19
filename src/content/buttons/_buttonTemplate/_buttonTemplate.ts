@@ -11,7 +11,7 @@ export default new Interaction({
     .setLabel("Template")
     .setStyle(ButtonStyle.Primary),
 
-  interactionType: InteractionTypes.Button,
+  type: InteractionTypes.Button,
   ephemeral: true,
   acknowledge: true,
   passProfile: false,

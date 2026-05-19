@@ -28,7 +28,6 @@
       "#utils/*": ["./src/utils/*"],
       "#profile/*": ["./src/models/profile/*"],
       "#core/*": ["./src/models/core/*"],
-      "#cli/*": ["./src/models/cli/*"],
       "#manager/*": ["./src/models/manager/*"],
       "#models/*": ["./src/models/*"],
       "#buttons/*": ["./src/content/buttons/*"],
