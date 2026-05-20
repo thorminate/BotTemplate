@@ -47,7 +47,7 @@
     "prepare": "vp config"
   },
   "dependencies": {
-    "@dotenvx/dotenvx": "^1.65.0",
+    "@dotenvx/dotenvx": "^1.66.0",
     "@typegoose/typegoose": "^13.3.0",
     "@types/ms": "^2.1.0",
     "@types/node": "^25.6.2",
