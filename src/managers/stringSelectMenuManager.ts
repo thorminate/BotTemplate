@@ -3,12 +3,16 @@ import url from "url";
 import Interaction, { InteractionTypes } from "#core/interaction.js";
 import InteractionManager from "#manager/interactionManager.js";
 
-type Holds = Interaction<InteractionTypes.StringSelectMenu, boolean, boolean>;
+type StringSelectMenu = Interaction<
+  InteractionTypes.StringSelectMenu,
+  boolean,
+  boolean
+>;
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 
-export default class StringSelectMenuManager extends InteractionManager<Holds> {
-  getKey(instance: Holds): string {
+export default class StringSelectMenuManager extends InteractionManager<StringSelectMenu> {
+  getKey(instance: StringSelectMenu): string {
     const key = instance.data.data.custom_id;
     if (!key) throw new Error("No custom_id found in stringSelectMenu");
     return key;

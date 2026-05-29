@@ -8,8 +8,10 @@ import {
   ChannelSelectMenuBuilder,
   ChannelSelectMenuInteraction,
   ChatInputCommandInteraction,
+  ContextMenuCommandBuilder,
   MentionableSelectMenuBuilder,
   MentionableSelectMenuInteraction,
+  MessageContextMenuCommandInteraction,
   ModalBuilder,
   ModalSubmitInteraction,
   PermissionResolvable,
@@ -20,12 +22,13 @@ import {
   SlashCommandSubcommandsOnlyBuilder,
   StringSelectMenuBuilder,
   StringSelectMenuInteraction,
+  UserContextMenuCommandInteraction,
   UserSelectMenuBuilder,
   UserSelectMenuInteraction,
 } from "discord.js";
 import merge from "#utils/merge.js";
 import Bot from "#~/bot.js";
-import profileRef from "#profile/utils/profileRef.js";
+import Profile from "#profile/profile.js";
 
 export type ButtonContext = Omit<
   ButtonInteraction<CacheType>,
@@ -67,6 +70,16 @@ export type UserSelectMenuContext = Omit<
   "reply" | "deferReply" | "showModal" | "update" | "deferUpdate"
 >;
 
+export type UserContextMenuContext = Omit<
+  UserContextMenuCommandInteraction<CacheType>,
+  "reply" | "deferReply" | "showModal" | "update" | "deferUpdate"
+>;
+
+export type MessageContextMenuContext = Omit<
+  MessageContextMenuCommandInteraction<CacheType>,
+  "reply" | "deferReply" | "showModal" | "update" | "deferUpdate"
+>;
+
 export enum InteractionTypes {
   Button = "button",
   ChannelSelectMenu = "channelSelectMenu",
@@ -76,6 +89,8 @@ export enum InteractionTypes {
   RoleSelectMenu = "roleSelectMenu",
   StringSelectMenu = "stringSelectMenu",
   UserSelectMenu = "userSelectMenu",
+  UserContextMenu = "userContextMenu",
+  MessageContextMenu = "messageContextMenu",
 }
 
 // Only button styles that can produce an interaction and have a custom id
@@ -111,7 +126,11 @@ type BuilderTypeFromInteractionType<T extends InteractionTypes> =
                 ? StringSelectMenuBuilder
                 : T extends "userSelectMenu"
                   ? UserSelectMenuBuilder
-                  : never;
+                  : T extends "userContextMenu"
+                    ? ContextMenuCommandBuilder
+                    : T extends "messageContextMenu"
+                      ? ContextMenuCommandBuilder
+                      : never;
 
 type ContextTypeFromInteractionType<T extends InteractionTypes> =
   T extends "button"
@@ -130,7 +149,11 @@ type ContextTypeFromInteractionType<T extends InteractionTypes> =
                 ? StringSelectMenuContext
                 : T extends "userSelectMenu"
                   ? UserSelectMenuContext
-                  : never;
+                  : T extends "userContextMenu"
+                    ? UserContextMenuContext
+                    : T extends "messageContextMenu"
+                      ? MessageContextMenuContext
+                      : never;
 
 type RawInteractionTypeFromInteractionType<T extends InteractionTypes> =
   T extends "button"
@@ -149,7 +172,11 @@ type RawInteractionTypeFromInteractionType<T extends InteractionTypes> =
                 ? StringSelectMenuInteraction<CacheType>
                 : T extends "userSelectMenu"
                   ? UserSelectMenuInteraction<CacheType>
-                  : never;
+                  : T extends "userContextMenu"
+                    ? UserContextMenuCommandInteraction<CacheType>
+                    : T extends "messageContextMenu"
+                      ? MessageContextMenuCommandInteraction<CacheType>
+                      : never;
 
 export interface SeeInteractionErrorPropertyForMoreDetails_1 {
   /**
@@ -179,7 +206,7 @@ type AutocompleteCallback<PassProfile extends boolean> =
   PassProfile extends true
     ? (masterContext: {
         context: AutocompleteInteraction<CacheType>;
-        profile: profileRef;
+        profile: Profile;
       }) => Promise<{ name: string; value: string }[]>
     : (masterContext: {
         context: AutocompleteInteraction<CacheType>;
@@ -209,7 +236,7 @@ type InteractionCallback<
   ? PassProfile extends true
     ? (masterContext: {
         context: ContextTypeFromInteractionType<InteractionType>;
-        profile: profileRef;
+        profile: Profile;
         bot: Bot;
       }) => Promise<void>
     : (masterContext: {
@@ -219,7 +246,7 @@ type InteractionCallback<
   : PassProfile extends true
     ? (masterContext: {
         context: RawInteractionTypeFromInteractionType<InteractionType>;
-        profile: profileRef;
+        profile: Profile;
         bot: Bot;
       }) => Promise<void>
     : (masterContext: {

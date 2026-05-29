@@ -6,7 +6,6 @@ import {
 } from "discord.js";
 import BotEvent from "#core/botEvent.js";
 import Interaction, { InteractionTypes } from "#core/interaction.js";
-import ProfileRef from "#profile/utils/profileRef.js";
 import Profile from "#profile/profile.js";
 
 export default new BotEvent<"interactionCreate">({
@@ -83,7 +82,6 @@ export default new BotEvent<"interactionCreate">({
     }
 
     let profile: Profile | undefined;
-    let profileRef: ProfileRef | undefined;
 
     if (interaction.autocomplete?.passprofile) {
       profile = await bot.profiles.get(context.user.id);
@@ -97,18 +95,16 @@ export default new BotEvent<"interactionCreate">({
         ]);
         return;
       }
-
-      profileRef = profile.toRef();
-      profile = undefined;
     }
+
     await context.respond(
       (await interaction.autocomplete
         ?.callback({
           context,
-          profile: profileRef,
+          profile,
         } as {
           context: AutocompleteInteraction<CacheType>;
-          profile: ProfileRef;
+          profile: Profile;
         })
         .catch((e: unknown) => {
           try {

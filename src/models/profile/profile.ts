@@ -8,7 +8,6 @@ import ProfileEventsManager, {
   ProfileEvents,
 } from "#profile/utils/profileEvents.js";
 import profileModel from "./utils/profileModel.js";
-import ProfileRef from "#profile/utils/profileRef.js";
 
 export interface RawProfile {
   id: string;
@@ -110,10 +109,6 @@ export default class Profile
     bot.profiles.release(this.id);
     bot.profiles._weakRefs.delete(this.id);
     bot.profiles.markDeleted(this.id);
-  }
-
-  toRef() {
-    return new ProfileRef(this.id, this);
   }
 
   constructor(user?: User) {

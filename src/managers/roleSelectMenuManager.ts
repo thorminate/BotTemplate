@@ -3,12 +3,16 @@ import url from "url";
 import Interaction, { InteractionTypes } from "#core/interaction.js";
 import InteractionManager from "#manager/interactionManager.js";
 
-type Holds = Interaction<InteractionTypes.RoleSelectMenu, boolean, boolean>;
+type RoleSelectMenu = Interaction<
+  InteractionTypes.RoleSelectMenu,
+  boolean,
+  boolean
+>;
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 
-export default class RoleSelectMenuManager extends InteractionManager<Holds> {
-  getKey(instance: Holds): string {
+export default class RoleSelectMenuManager extends InteractionManager<RoleSelectMenu> {
+  getKey(instance: RoleSelectMenu): string {
     const key = instance.data.data.custom_id;
     if (!key) throw new Error("No custom_id found in roleSelectMenu");
     return key;

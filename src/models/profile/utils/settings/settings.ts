@@ -2,9 +2,7 @@ import { baseFields, defineField } from "#core/serializable.js";
 import { ProfileSubclassBase } from "#profile/utils/profileSubclassBase.js";
 
 export interface RawSettings {
-  inboxShowArchived: boolean; // inboxShowArchived
-  inboxShowNotifications: boolean; // inboxShowNotifications
-  questsShowAbandoned: boolean;
+  agree: number;
 }
 
 const v1 = defineField(baseFields, {
@@ -15,11 +13,31 @@ const v1 = defineField(baseFields, {
   },
 });
 
-export default class Settings extends ProfileSubclassBase<RawSettings> {
-  static override fields = [v1];
-  static override migrators = [];
+const v2 = defineField(v1, {
+  remove: [
+    "inboxShowArchived",
+    "inboxShowNotifications",
+    "questsShowAbandoned",
+  ],
+  add: {
+    agree: { id: 0, type: Number },
+  },
+});
 
-  inboxShowArchived: boolean = false;
-  inboxShowNotifications: boolean = false;
-  questsShowAbandoned: boolean = false;
+export default class Settings
+  extends ProfileSubclassBase<RawSettings>
+  implements RawSettings
+{
+  static override fields = [v1, v2];
+  static override migrators = [
+    this.defineMigrator(v1, v2, async (data) => {
+      delete data.inboxShowArchived;
+      delete data.inboxShowNotifications;
+      delete data.questsShowAbandoned;
+
+      data.agree = 0;
+    }),
+  ];
+
+  agree: number = 0;
 }

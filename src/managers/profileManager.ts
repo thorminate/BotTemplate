@@ -1,6 +1,5 @@
 import { User } from "discord.js";
 import Profile from "#profile/profile.js";
-import ProfileRef from "#profile/utils/profileRef.js";
 import aeonix from "#~/index.js";
 import { Model } from "mongoose";
 import ProfileStorage from "#profile/utils/profileStorage.js";
@@ -73,10 +72,6 @@ export default class PlayerManager extends LifecycleCachedManager<
     inst.dmChannel = await inst.fetchDMChannel();
 
     return inst;
-  }
-
-  async getRef(id: string): Promise<ProfileRef | undefined> {
-    return (await this.exists(id)) ? new ProfileRef(id) : undefined;
   }
 
   async getOrCreate(user: User): Promise<Profile> {

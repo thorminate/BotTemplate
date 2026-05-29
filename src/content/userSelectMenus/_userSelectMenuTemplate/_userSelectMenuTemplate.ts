@@ -11,11 +11,11 @@ export default new Interaction({
 
   callback: async ({ context }) => {
     await context.editReply({
-      content: "Template profileSelectMenu executed!",
+      content: "Template userSelectMenu executed!",
     });
   },
 
   onError: (e, bot) => {
-    bot.logger.error("ProfileSelectMenuTemplate", "Command Error", e);
+    bot.logger.error("UserSelectMenuTemplate", "Command Error", e);
   },
 });

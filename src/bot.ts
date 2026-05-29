@@ -18,6 +18,8 @@ import BotCLI from "#core/cli.js";
 import config from "#~/config.js";
 import Time from "./models/core/time.js";
 import PersistentState from "./models/core/persistentState.js";
+import UserContextMenuManager from "./managers/userContextMenuManager.js";
+import MessageContextMenuManager from "./managers/messageContextMenuManager.js";
 
 export type BotEvents = ClientEvents & {
   tick: [time: Time];
@@ -45,6 +47,8 @@ export default class Bot extends Client {
   roleSelectMenus = new RoleSelectMenuManager(this);
   stringSelectMenus = new StringSelectMenuManager(this);
   userSelectMenus = new UserSelectMenuManager(this);
+  userContextMenus = new UserContextMenuManager(this);
+  messageContextMenus = new MessageContextMenuManager(this);
   cli = new BotCLI(this);
   state = new PersistentState();
   config = config;
@@ -107,44 +111,48 @@ export default class Bot extends Client {
     await this.state.save();
   }
 
-  async makeAllCaches(o: Bot, shouldInitCLI = false, shouldClear = false) {
+  async makeAllCaches(shouldInitCLI = false, shouldClear = false) {
+    const log = this.logger.for("CacheOrchestrator");
     try {
       if (shouldClear) {
         const clearCLI = () => {
-          o.cli.cache.clear();
-          o.rl.removeAllListeners("line");
+          this.cli.cache.clear();
+          this.rl.removeAllListeners("line");
         };
 
-        o.buttons.empty();
-        o.channelSelectMenus.empty();
-        o.commands.empty();
-        o.mentionableSelectMenus.empty();
-        o.modals.empty();
-        o.profiles.empty();
-        o.roleSelectMenus.empty();
-        o.stringSelectMenus.empty();
+        this.buttons.empty();
+        this.channelSelectMenus.empty();
+        this.commands.empty();
+        this.mentionableSelectMenus.empty();
+        this.modals.empty();
+        this.profiles.empty();
+        this.roleSelectMenus.empty();
+        this.stringSelectMenus.empty();
+        this.userSelectMenus.empty();
+        this.userContextMenus.empty();
+        this.messageContextMenus.empty();
 
         if (shouldInitCLI) clearCLI();
       }
 
       await Promise.all([
-        o.buttons.loadAll(),
-        o.channelSelectMenus.loadAll(),
-        o.commands.loadAll(),
-        o.mentionableSelectMenus.loadAll(),
-        o.modals.loadAll(),
-        o.roleSelectMenus.loadAll(),
-        o.stringSelectMenus.loadAll(),
-        shouldInitCLI ? o.cli.init() : null,
+        this.buttons.loadAll(),
+        this.channelSelectMenus.loadAll(),
+        this.commands.loadAll(),
+        this.mentionableSelectMenus.loadAll(),
+        this.modals.loadAll(),
+        this.roleSelectMenus.loadAll(),
+        this.stringSelectMenus.loadAll(),
+        this.userSelectMenus.loadAll(),
+        this.userContextMenus.loadAll(),
+        this.messageContextMenus.loadAll(),
+        shouldInitCLI ? this.cli.init() : null,
       ]);
 
-      o.profiles.markReady();
-
-      this.logger.info("CacheOrchestrator", "All caches made");
+      this.profiles.markReady();
     } catch (e) {
-      o.logger.error("CacheOrchestrator", "Failed to make all caches", e);
+      log.error("Failed to make all caches", e);
     }
-    return o;
   }
 
   reloadTicker(rate: number) {
@@ -155,7 +163,7 @@ export default class Bot extends Client {
   }
 
   async refreshCaches() {
-    await this.makeAllCaches(this, true, true);
+    await this.makeAllCaches(true, true);
   }
 
   constructor(rl: readline.Interface, logger: Logger) {
@@ -243,7 +251,7 @@ export default class Bot extends Client {
 
         this.state = await PersistentState.fetch();
 
-        await this.makeAllCaches(this);
+        await this.makeAllCaches();
       } catch (e) {
         log.fatal("Failed to start Bot", e);
         await this.exit(1);

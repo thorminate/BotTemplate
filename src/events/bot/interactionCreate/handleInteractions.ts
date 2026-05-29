@@ -4,18 +4,20 @@ import {
   ChannelSelectMenuInteraction,
   ChatInputCommandInteraction,
   MentionableSelectMenuInteraction,
+  MessageContextMenuCommandInteraction,
   MessageFlags,
   ModalSubmitInteraction,
   PermissionFlagsBits,
   PermissionsBitField,
   RoleSelectMenuInteraction,
   StringSelectMenuInteraction,
+  UserContextMenuCommandInteraction,
   UserSelectMenuInteraction,
 } from "discord.js";
-import Profile from "#profile/profile.js";
 import BotEvent from "#core/botEvent.js";
 import Bot from "#~/bot.js";
-import ProfileRef from "#profile/utils/profileRef.js";
+import Profile from "#profile/profile.js";
+import { InteractionTypes } from "#~/models/core/interaction.js";
 
 type AnyInteraction<CT extends CacheType> = ButtonInteraction<CT> &
   ChannelSelectMenuInteraction<CT> &
@@ -24,29 +26,35 @@ type AnyInteraction<CT extends CacheType> = ButtonInteraction<CT> &
   ModalSubmitInteraction<CT> &
   RoleSelectMenuInteraction<CT> &
   StringSelectMenuInteraction<CT> &
-  UserSelectMenuInteraction<CT>;
+  UserSelectMenuInteraction<CT> &
+  UserContextMenuCommandInteraction<CT> &
+  MessageContextMenuCommandInteraction<CT>;
 
 export default new BotEvent<"interactionCreate">({
   callback: async ({ args: [context], bot }) => {
     const log = bot.logger.for("InteractionHandler");
-    let type = "";
+    let type: InteractionTypes;
 
     if (context.isButton()) {
-      type = "button";
+      type = InteractionTypes.Button;
     } else if (context.isChannelSelectMenu()) {
-      type = "channelSelectMenu";
-    } else if (context.isCommand()) {
-      type = "command";
+      type = InteractionTypes.ChannelSelectMenu;
+    } else if (context.isChatInputCommand()) {
+      type = InteractionTypes.Command;
     } else if (context.isMentionableSelectMenu()) {
-      type = "mentionableSelectMenu";
+      type = InteractionTypes.MentionableSelectMenu;
     } else if (context.isModalSubmit()) {
-      type = "modal";
+      type = InteractionTypes.Modal;
     } else if (context.isRoleSelectMenu()) {
-      type = "roleSelectMenu";
+      type = InteractionTypes.RoleSelectMenu;
     } else if (context.isStringSelectMenu()) {
-      type = "stringSelectMenu";
+      type = InteractionTypes.StringSelectMenu;
     } else if (context.isUserSelectMenu()) {
-      type = "profileSelectMenu";
+      type = InteractionTypes.UserSelectMenu;
+    } else if (context.isUserContextMenuCommand()) {
+      type = InteractionTypes.UserContextMenu;
+    } else if (context.isMessageContextMenuCommand()) {
+      type = InteractionTypes.MessageContextMenu;
     } else {
       return;
     }
@@ -62,23 +70,27 @@ export default new BotEvent<"interactionCreate">({
     const id = context.isCommand() ? context.commandName : context.customId;
 
     const interaction =
-      type === "button"
+      type === InteractionTypes.Button
         ? await bot.buttons.get(id)
-        : type === "channelSelectMenu"
+        : type === InteractionTypes.ChannelSelectMenu
           ? await bot.channelSelectMenus.get(id)
-          : type === "command"
+          : type === InteractionTypes.Command
             ? await bot.commands.get(id)
-            : type === "mentionableSelectMenu"
+            : type === InteractionTypes.MentionableSelectMenu
               ? await bot.mentionableSelectMenus.get(id)
-              : type === "modal"
+              : type === InteractionTypes.Modal
                 ? await bot.modals.get(id)
-                : type === "roleSelectMenu"
+                : type === InteractionTypes.RoleSelectMenu
                   ? await bot.roleSelectMenus.get(id)
-                  : type === "stringSelectMenu"
+                  : type === InteractionTypes.StringSelectMenu
                     ? await bot.stringSelectMenus.get(id)
-                    : type === "profileSelectMenu"
+                    : type === InteractionTypes.UserSelectMenu
                       ? await bot.userSelectMenus.get(id)
-                      : undefined;
+                      : type === InteractionTypes.UserContextMenu
+                        ? await bot.userContextMenus.get(id)
+                        : type === InteractionTypes.MessageContextMenu
+                          ? await bot.messageContextMenus.get(id)
+                          : undefined;
 
     if (!interaction) return;
 
@@ -116,7 +128,6 @@ export default new BotEvent<"interactionCreate">({
     }
 
     let profile: Profile | undefined;
-    let profileRef: ProfileRef | undefined;
 
     if (interaction.passProfile) {
       profile = await bot.profiles.get(context.user.id);
@@ -130,9 +141,6 @@ export default new BotEvent<"interactionCreate">({
         });
         return;
       }
-
-      profileRef = profile.toRef();
-      profile = undefined;
     }
 
     if (
@@ -147,12 +155,12 @@ export default new BotEvent<"interactionCreate">({
     await interaction
       .callback({
         context,
-        profile: profileRef,
+        profile,
         bot,
       } as {
         error: never;
         context: AnyInteraction<CacheType>;
-        profile: ProfileRef;
+        profile: Profile;
         bot: Bot;
       })
       .catch((e: unknown) => {

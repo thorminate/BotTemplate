@@ -3,12 +3,12 @@ import url from "url";
 import Interaction, { InteractionTypes } from "#core/interaction.js";
 import InteractionManager from "#manager/interactionManager.js";
 
-type Holds = Interaction<InteractionTypes.Modal, boolean, boolean>;
+type Modal = Interaction<InteractionTypes.Modal, boolean, boolean>;
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 
-export default class ModalManager extends InteractionManager<Holds> {
-  getKey(instance: Holds): string {
+export default class ModalManager extends InteractionManager<Modal> {
+  getKey(instance: Modal): string {
     const key = instance.data.data.custom_id;
     if (!key) throw new Error("No custom_id found in modal");
     return key;
